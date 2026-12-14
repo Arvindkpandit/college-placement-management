@@ -1,0 +1,395 @@
+<template>
+
+    <div class="dashboard-container">
+
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
+
+            <h1>Student Placement Dashboard</h1>
+
+            <p>
+                Monitor student applications, eligibility
+                and placement performance.
+            </p>
+
+            <span class="demo-badge">
+                Interactive Public Demo
+            </span>
+
+        </div>
+
+        <!-- Demo Information -->
+        <div class="demo-notice">
+
+            <lightning-icon
+                icon-name="utility:info"
+                size="small">
+            </lightning-icon>
+
+            <span>
+                This dashboard uses fictional student data
+                for demonstration purposes.
+            </span>
+
+        </div>
+
+        <!-- Student Selection -->
+        <div class="control-panel">
+
+            <lightning-combobox
+                name="student"
+                label="Select a Student"
+                value={selectedStudentId}
+                placeholder="Choose a student"
+                options={studentOptions}
+                onchange={handleStudentChange}>
+            </lightning-combobox>
+
+            <div class="action-buttons">
+
+                <lightning-button
+                    label="Refresh"
+                    icon-name="utility:refresh"
+                    onclick={handleRefresh}>
+                </lightning-button>
+
+                <lightning-button
+                    label="Reset"
+                    icon-name="utility:reset"
+                    onclick={handleReset}>
+                </lightning-button>
+
+            </div>
+
+        </div>
+
+        <!-- Loading Spinner -->
+        <template lwc:if={isLoading}>
+
+            <lightning-spinner
+                alternative-text="Loading dashboard"
+                size="medium">
+            </lightning-spinner>
+
+        </template>
+
+        <!-- Error Message -->
+        <template lwc:if={errorMessage}>
+
+            <div class="error-message" role="alert">
+                {errorMessage}
+            </div>
+
+        </template>
+
+        <!-- Student Dashboard -->
+        <template lwc:if={selectedStudent}>
+
+            <!-- Student Information -->
+            <div class="section-card">
+
+                <h2>Student Information</h2>
+
+                <div class="student-grid">
+
+                    <div class="info-card">
+                        <span>Student Name</span>
+                        <h3>{selectedStudent.name}</h3>
+                    </div>
+
+                    <div class="info-card">
+                        <span>CGPA</span>
+                        <h3>{selectedStudent.cgpa}</h3>
+                    </div>
+
+                    <div class="info-card">
+                        <span>Branch</span>
+                        <h3>{selectedStudent.branch}</h3>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Statistics -->
+            <div class="stats-grid">
+
+                <div class="stat-card total-card">
+                    <span>Total Applications</span>
+                    <h2>{totalApplications}</h2>
+                </div>
+
+                <div class="stat-card eligible-card">
+                    <span>Eligible Applications</span>
+                    <h2>{eligibleApplications}</h2>
+                </div>
+
+                <div class="stat-card selected-card">
+                    <span>Selected Applications</span>
+                    <h2>{selectedApplications}</h2>
+                </div>
+
+                <div class="stat-card rejected-card">
+                    <span>Rejected Applications</span>
+                    <h2>{rejectedApplications}</h2>
+                </div>
+
+            </div>
+
+            <!-- Placement Analytics -->
+            <div class="section-card">
+
+                <h2>Placement Analytics</h2>
+
+                <!-- Eligibility -->
+                <div class="analytics-item">
+
+                    <div class="analytics-label">
+                        <span>Eligibility Rate</span>
+                        <strong>{eligibilityPercentage}%</strong>
+                    </div>
+
+                    <div class="progress-track">
+
+                        <div
+                            class="progress-fill eligibility-progress"
+                            style={eligibilityStyle}>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Selection -->
+                <div class="analytics-item">
+
+                    <div class="analytics-label">
+                        <span>Selection Rate</span>
+                        <strong>{selectionPercentage}%</strong>
+                    </div>
+
+                    <div class="progress-track">
+
+                        <div
+                            class="progress-fill selection-progress"
+                            style={selectionStyle}>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Rejection -->
+                <div class="analytics-item">
+
+                    <div class="analytics-label">
+                        <span>Rejection Rate</span>
+                        <strong>{rejectionPercentage}%</strong>
+                    </div>
+
+                    <div class="progress-track">
+
+                        <div
+                            class="progress-fill rejection-progress"
+                            style={rejectionStyle}>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Job Applications -->
+            <div class="section-card">
+
+                <div class="section-header">
+
+                    <h2>Job Applications</h2>
+
+                    <lightning-button
+                        label="Export CSV"
+                        icon-name="utility:download"
+                        variant="brand"
+                        onclick={handleExportCSV}>
+                    </lightning-button>
+
+                </div>
+
+                <!-- Search and Filters -->
+                <div class="filter-grid">
+
+                    <lightning-input
+                        type="search"
+                        label="Search Applications"
+                        placeholder="Search by job name"
+                        value={searchKey}
+                        onchange={handleSearch}>
+                    </lightning-input>
+
+                    <lightning-combobox
+                        label="Application Status"
+                        value={applicationStatus}
+                        options={applicationStatusOptions}
+                        onchange={handleApplicationStatus}>
+                    </lightning-combobox>
+
+                    <lightning-combobox
+                        label="Eligibility Status"
+                        value={eligibilityStatus}
+                        options={eligibilityStatusOptions}
+                        onchange={handleEligibilityStatus}>
+                    </lightning-combobox>
+
+                    <lightning-button
+                        label="Clear Filters"
+                        onclick={clearFilters}>
+                    </lightning-button>
+
+                </div>
+
+                <!-- Applications Table -->
+                <template lwc:if={hasApplications}>
+
+                    <div class="table-container">
+
+                        <table class="applications-table">
+
+                            <thead>
+                                <tr>
+                                    <th scope="col">Job Opportunity</th>
+                                    <th scope="col">Application Status</th>
+                                    <th scope="col">Eligibility Status</th>
+                                    <th scope="col">Interview Result</th>
+                                    <th scope="col">Application Date</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <template
+                                    for:each={paginatedApplications}
+                                    for:item="application">
+
+                                    <tr key={application.id}>
+
+                                        <td>{application.jobName}</td>
+
+                                        <td>
+                                            {application.applicationStatus}
+                                        </td>
+
+                                        <td>
+                                            {application.eligibilityStatus}
+                                        </td>
+
+                                        <td>
+                                            {application.interviewResult}
+                                        </td>
+
+                                        <td>
+                                            {application.applicationDate}
+                                        </td>
+
+                                    </tr>
+
+                                </template>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <!-- Pagination -->
+                    <div class="pagination">
+
+                        <lightning-button
+                            label="Previous"
+                            onclick={handlePrevious}
+                            disabled={isFirstPage}>
+                        </lightning-button>
+
+                        <span>
+                            Page {currentPage} of {totalPages}
+                        </span>
+
+                        <lightning-button
+                            label="Next"
+                            onclick={handleNext}
+                            disabled={isLastPage}>
+                        </lightning-button>
+
+                    </div>
+
+                </template>
+
+                <!-- No Records -->
+                <template lwc:else>
+
+                    <div class="empty-state">
+
+                        <lightning-icon
+                            icon-name="utility:search"
+                            size="large">
+                        </lightning-icon>
+
+                        <h3>No Applications Found</h3>
+
+                        <p>
+                            Try changing your search or filters.
+                        </p>
+
+                    </div>
+
+                </template>
+
+            </div>
+
+        </template>
+
+        <!-- Welcome Screen -->
+        <template lwc:else>
+
+            <div class="welcome-state">
+
+                <lightning-icon
+                    icon-name="standard:education"
+                    size="large">
+                </lightning-icon>
+
+                <h2>Welcome to Student Placement Management</h2>
+
+                <p>
+                    Select a student from the dropdown above
+                    to explore placement statistics, job
+                    applications and eligibility information.
+                </p>
+
+                <p>
+                    Experience an interactive placement management
+                    system built using Salesforce, Apex and
+                    Lightning Web Components.
+                </p>
+
+            </div>
+
+        </template>
+
+        <!-- Footer -->
+        <div class="dashboard-footer">
+
+            <p>
+                Student Placement Management System
+            </p>
+
+            <p>
+                Built with Salesforce, Apex and
+                Lightning Web Components
+            </p>
+
+        </div>
+
+    </div>
+
+</template>
